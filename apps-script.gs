@@ -1,10 +1,29 @@
 // Stockage partagé des choix et notes – à coller dans Extensions > Apps Script de votre feuille Google.
 // 1. Remplacez CHANGEZ-MOI par votre code famille (le même que vous taperez sur le site).
-// 2. Déployer > Nouveau déploiement > Application Web : « Exécuter en tant que : moi », « Accès : tout le monde ».
+// 2. Choisissez la fonction « installer » dans la liste en haut, cliquez sur Exécuter et autorisez l'accès (une seule fois).
+// 3. Déployer > Gérer les déploiements > crayon > Version : Nouvelle version > Déployer
+//    (Application Web, « Exécuter en tant que : moi », « Qui a accès : Tout le monde »).
 const CODE = 'CHANGEZ-MOI';
 
+// Fonctionne que le script soit attaché à une feuille ou non : sinon il crée sa propre feuille.
+function classeur_() {
+  const actif = SpreadsheetApp.getActiveSpreadsheet();
+  if (actif) return actif;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create('Écoles secondaires – choix et notes');
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+function installer() {
+  const ss = classeur_();
+  feuille_('statuts', ['i', 's', 'by', 'at']);
+  feuille_('notes', ['i', 'by', 't', 'at']);
+  Logger.log('Feuille prête : ' + ss.getUrl());
+}
 function feuille_(nom, entetes) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = classeur_();
   let f = ss.getSheetByName(nom);
   if (!f) { f = ss.insertSheet(nom); f.appendRow(entetes); }
   return f;
