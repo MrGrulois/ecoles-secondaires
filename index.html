@@ -767,7 +767,7 @@ async function share(){
  DB.collection('notes').onSnapshot(q=>{nx.nt={};q.docs.forEach(s=>{const r=s.data();(nx.nt[r.i]=nx.nt[r.i]||{})[r.by]=r});go()},()=>{});
 }
 
-const API='https://script.google.com/macros/s/AKfycbwZ9YjU0muST4zmaKMkzdKsGv5ivaws6zCSPyFwOpj-zgQRJK69NmzIx41FXZxu5VoCNg/exec';
+const API='https://script.google.com/macros/s/AKfycbxvM9omcDGk2QhpwjYzuJf5BfJKVkiXneyvIcsPe8feoQD30zxOOBID7Qs8eQCdXmaiNQ/exec';
 function famForm(msg){const b=document.getElementById('shbar');b.hidden=false;b.textContent='';
  const p=document.createElement('div');p.innerHTML='<b>Notes partagées en famille</b> — entrez votre prénom et le code famille (une seule fois sur cet appareil).';b.appendChild(p);
  if(msg){const e=document.createElement('div');e.style.color='#b00';e.textContent=msg;b.appendChild(e)}
