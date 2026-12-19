@@ -724,7 +724,7 @@ function dist(d){return home?km(home.lat,home.lon,d.lat,d.lon):null}
 function gm(d,mode){const p=new URLSearchParams({api:'1',destination:d.nom+', '+d.adresse.split(' (')[0],travelmode:mode});if(home)p.set('origin',home.addr);return 'https://www.google.com/maps/dir/?'+p.toString()}
 let map=null,layer=null;
 function initMap(){if(!window.L){document.getElementById('map').style.display='none';return}
- map=L.map('map').setView([50.6,3.52],10);L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap, © CARTO'}).addTo(map);
+ map=L.map('map').setView([50.6,3.52],10);(function(){var P=[['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Fond © Esri, HERE, Garmin, © OpenStreetMap'}],['https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}]],k=0,n=0,t;function go(){t=L.tileLayer(P[k][0],P[k][1]).addTo(map);n=0;t.on('tileerror',function(){if(++n>4&&k<P.length-1){map.removeLayer(t);k++;go();}});}go();})();
  const towns=[['Tournai',50.606,3.389],['Ath',50.629,3.778],['Leuze',50.600,3.617],['Péruwelz',50.509,3.592],['Antoing',50.567,3.450],['Kain',50.637,3.382],['Estaimpuis',50.705,3.265]];
  towns.forEach(([n,a,b])=>L.marker([a,b],{icon:L.divIcon({className:'town',html:n,iconSize:null}),interactive:false}).addTo(map));
  layer=L.layerGroup().addTo(map)}
