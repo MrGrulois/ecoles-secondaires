@@ -704,6 +704,160 @@ dl{margin:0;font-size:13px}dt{font-weight:bold;color:#1f4e78;margin-top:6px}dd{m
 <span class="count" id="cnt"></span></div>
 <div class="cal"><b>Calendrier officiel 1re :</b> FUI reçu au plus tard le 15/01/2027 · inscriptions du <b>25/01 au 12/02/2027</b> · résultats semaine du 15/02 · reprise des inscriptions le 19/04/2027. « Non trouvé » = pas encore publié en ligne, à demander à l'école.<br><b>Trajets :</b> horaires bus TEC / train SNCB relevés sur Google Maps le 19/12/2026 pour un mardi de cours, au départ de la maison. Le mercredi midi et les horaires de 2027 peuvent différer : les liens « Bus / train » donnent les horaires du jour.<br><b>Tronc commun :</b> Votre enfant suivra un parcours commun jusqu'à la fin de la 3e (CESI en 2030), avec 6h d'activités d'orientation en 3e (dont latin-grec, maths et sciences appliquées). Les vraies options commenceront en 4e. Maths et sciences « fortes » se choisissent en 5e-6e (maths jusqu'à 6h, sciences jusqu'à 6h) : c'est là que se forment les combinaisons sciences-maths ou latin-sciences.</div>
 <div class="cal" id="shbar" hidden></div>
+<style>
+.zones{margin:14px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.zone{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:0 14px 12px;border-top:5px solid #1f4e78}
+.zone.el{border-top-color:#2e8b57}
+.zone>summary{cursor:pointer;list-style:none;padding:12px 0 8px;font-size:16px;font-weight:bold;color:#1f4e78}
+.zone.el>summary{color:#2e8b57}.zone>summary::-webkit-details-marker{display:none}
+.zone>summary small{display:block;font-weight:normal;font-size:12px;color:#666;margin-top:2px}
+.zone>summary:after{content:"▸ ouvrir";float:right;font-size:12px;font-weight:normal;color:#888;margin-top:-30px}
+.zone[open]>summary:after{content:"▾ fermer"}
+.zone h3{font-size:14px;margin:14px 0 4px;color:#333;border-bottom:1px solid #eee;padding-bottom:3px}
+.zone.el h3.step{color:#2e8b57}
+.ql{list-style:none;margin:0;padding:0}.ql li{font-size:13px;padding:6px 0;border-bottom:1px dashed #eee}
+.ql .why{display:block;color:#777;font-size:12px;margin-top:2px}
+.ql textarea{min-height:34px;margin-top:5px}
+.zsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f3f6fa;padding:8px 10px;border-radius:6px;font-size:13px}
+.zone.el .zsel{background:#eef8f1}
+.zsel select{flex:1;min-width:220px;font-size:14px;padding:6px;border:1px solid #bbb;border-radius:6px}
+.zprog{font-size:12px;color:#555;margin-top:4px}
+.zbtn{margin:10px 6px 0 0;padding:6px 10px;border-radius:6px;border:1px solid #1f4e78;background:#fff;color:#1f4e78;cursor:pointer;font-size:13px}
+.zone.el .zbtn{border-color:#2e8b57;color:#2e8b57}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.chips button{font-size:13px;padding:5px 10px;border-radius:14px;border:1px solid #bbb;background:#fafafa;cursor:pointer}
+.chips button.on{background:#2e8b57;border-color:#2e8b57;color:#fff}
+.funnel{margin-top:6px}.fstep{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}
+.fbar{height:20px;background:#2e8b57;border-radius:4px;color:#fff;font-size:12px;font-weight:bold;line-height:20px;padding-left:6px;min-width:22px;box-sizing:border-box}
+.fstep span{color:#444}
+.top{list-style:none;padding:0;margin:8px 0 0}.top li{font-size:13px;padding:6px 8px;border-radius:6px;background:#f6fbf7;margin-bottom:5px}
+.top li b{color:#1f4e78}.top .rs{display:block;font-size:12px;color:#666;margin-top:2px}
+.top a{font-size:12px;color:#0563c1;margin-left:6px;cursor:pointer}
+.znote{font-size:12px;color:#777;margin-top:6px}
+</style>
+<div class="zones">
+<details class="zone pa" id="zpa"><summary>👪 Zone parents : questions à poser en visite<small>Choisissez l'école visitée, puis notez les réponses. Elles sont enregistrées école par école.</small></summary>
+<div class="zsel"><b>École visitée :</b><select id="zpas"></select><div class="zprog" id="zpap" style="width:100%"></div></div>
+<div id="zpaq"></div>
+<button class="zbtn" id="zpacp">Copier les réponses de cette école</button><button class="zbtn" id="zpacmp">Comparer les écoles visitées</button>
+<div id="zpacmpo"></div></details>
+<details class="zone el" id="zel"><summary>🎒 Zone élève : pour t'aider à choisir ton école<small>Réponds avec tes mots. Tes choix font un entonnoir : à la fin, il reste les écoles qui te correspondent le mieux.</small></summary>
+<div id="zelq"></div></details>
+</div>
+<script>
+(function(){
+const PA=[
+["Premier degré et pédagogie",[
+["Comment est organisé le 1er degré (1re-2e) ? Les classes sont-elles mélangées ou par niveau ?",""],
+["Combien d'élèves par classe en 1re ?",""],
+["Quel accompagnement pour un élève qui a des difficultés ? Et pour un élève qui va vite ?","remédiation, dépassement, tutorat"],
+["Comment l'école applique-t-elle le tronc commun jusqu'en 3e ? Qu'est-ce qui change concrètement pour la rentrée 2027 ?",""],
+["Quelle part de devoirs et d'étude à la maison en 1re ?",""],
+["Comment se passent les évaluations et les bulletins ? Y a-t-il des examens dès la 1re ?",""]]],
+["Orientation et options pour plus tard",[
+["Quelles activités d'orientation en 3e (latin-grec, maths, sciences appliquées…) l'école proposera-t-elle ?","6h d'orientation prévues par la réforme"],
+["Quelles options en 4e ? Est-ce que l'école garde latin, sciences fortes, maths fortes ?",""],
+["En 5e-6e, peut-on combiner maths 6h et sciences 6h ? Latin et sciences ?",""],
+["Que deviennent les élèves après la 6e (université, haute école) ? Quels taux de réussite ?",""],
+["Y a-t-il de l'immersion (néerlandais, anglais), des échanges, des voyages ?",""]]],
+["Bien-être et encadrement",[
+["Comment l'école accueille-t-elle les élèves de 1re les premiers jours ?","parrainage, journée d'accueil"],
+["Comment réagit-elle au harcèlement ? Y a-t-il un référent, une cellule ?",""],
+["Qui est la personne de contact pour les parents (éducateur, titulaire) ?",""],
+["Quelle politique pour les GSM et les écrans ?",""],
+["Quelles activités le midi et après les cours (sport, club, musique, théâtre) ?",""],
+["Y a-t-il un CPMS présent dans l'école, et comment le contacter ?",""]]],
+["Vie pratique",[
+["Quels sont les horaires (début, fin, mercredi) ?","à comparer avec les bus et trains"],
+["Y a-t-il une étude surveillée après 16h ? Jusqu'à quelle heure ?",""],
+["Cantine : repas chauds, sandwichs, prix ?",""],
+["Comment les élèves viennent-ils (bus TEC, train, vélo) ? Y a-t-il un parking vélo ?",""],
+["Quels frais prévoir sur l'année (manuels, voyages, matériel informatique) ?",""],
+["Ordinateur ou tablette obligatoire ? Fourni ou à acheter ?",""]]],
+["Inscription",[
+["Quel est l'indice socio-économique de l'école et combien de places en 1re ?","pour estimer le risque de liste d'attente"],
+["L'école a-t-elle eu une liste d'attente les années précédentes ?",""],
+["Quand et comment déposer le FUI ? Faut-il prendre rendez-vous ?","inscriptions du 25/01 au 12/02/2027"]]],
+["Notre impression",[
+["Impression générale des parents (accueil, ambiance, propreté, sérieux)",""],
+["Note des parents sur 10",""]]]];
+const NPA=PA.reduce((a,g)=>a+g[1].length,0);
+const INT=[["sci","Sciences et maths",d=>/^Oui/.test(d.fort)],["lat","Latin, grec",d=>/latin|grec/i.test(d.optg)],["lng","Langues, immersion",d=>/immersion|langues|néerlandais|anglais|espagnol/i.test(d.optg+d.degre1+d.rem)],["tec","Technique, concret",d=>/technique|qualification/i.test(d.optg+d.optq)],["art","Art, création",d=>/art/i.test(d.optg+d.optq)],["eco","Économie, social",d=>/économi|social/i.test(d.optg)]];
+const TR=[["30","30 min max",30],["45","45 min max",45],["60","1 h max",60],["0","Peu importe",0]];
+const ELF=[["Pour mieux te connaître",[
+["Qu'est-ce que tu aimes le plus à l'école en ce moment ? Et le moins ?",""],
+["Tu préfères une grande école avec beaucoup de choix, ou une plus petite où tout le monde se connaît ?",""],
+["C'est important pour toi d'aller dans la même école que certains copains ? Lesquels ?",""],
+["Qu'est-ce qui te stresse un peu quand tu penses au secondaire ?",""],
+["Plus tard, tu aimerais faire quoi ?","ça peut changer, c'est normal"]]]];
+const QK='ecoles_questions_v2';let Q={};try{Q=JSON.parse(localStorage.getItem(QK)||'{}')}catch(e){}
+Q.pa=Q.pa||{};Q.el=Q.el||{};Q.v=Q.v||{};Q.int=Q.int||[];
+function sv(){try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}}
+function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function ta(ph,val,on){const t=mk('textarea');t.placeholder=ph;t.value=val||'';t.addEventListener('input',()=>on(t.value));return t}
+function sel(id,first,on,cur){const s=document.getElementById(id)||mk('select');s.id=id;s.textContent='';const o=mk('option',null,first);o.value='';s.appendChild(o);
+ D.forEach((d,i)=>{const p=mk('option',null,d.ville+' – '+d.nom);p.value=i;s.appendChild(p)});s.value=cur==null?'':cur;s.onchange=()=>on(s.value);return s}
+function mins(d){const m=(d.matin||'').match(/\((\d+) min/g);if(!m)return null;return Math.min.apply(null,m.map(x=>+x.replace(/\D/g,'')))}
+/* ---------- parents ---------- */
+let cur='';
+function nAns(i){const a=Q.pa[i]||{};return Object.keys(a).filter(k=>a[k]&&a[k].trim()).length}
+function drawPA(){sel('zpas','— choisir une école —',v=>{cur=v;drawPA()},cur);
+ const box=document.getElementById('zpaq');box.textContent='';const pr=document.getElementById('zpap');
+ const vis=D.map((d,i)=>i).filter(i=>nAns(i));pr.textContent=(cur===''?'Choisissez une école pour noter ses réponses.':nAns(cur)+' / '+NPA+' réponses pour cette école.')+(vis.length?' Écoles déjà renseignées : '+vis.map(i=>D[i].nom+' ('+nAns(i)+')').join(', ')+'.':'');
+ PA.forEach((g,gi)=>{box.appendChild(mk('h3',null,g[0]));const ul=mk('ul','ql');
+  g[1].forEach((q,qi)=>{const id=gi+'_'+qi,li=mk('li');li.appendChild(mk('div',null,q[0]));if(q[1])li.appendChild(mk('span','why',q[1]));
+   if(cur!==''){li.appendChild(ta('Réponse de l\'école…',(Q.pa[cur]||{})[id],v=>{(Q.pa[cur]=Q.pa[cur]||{})[id]=v;sv();pr.firstChild&&(pr.textContent=nAns(cur)+' / '+NPA+' réponses pour cette école.')}))}
+   ul.appendChild(li)});box.appendChild(ul)})}
+function paText(i){const a=Q.pa[i]||{};return D[i].nom+'\n'+PA.map((g,gi)=>g[0].toUpperCase()+'\n'+g[1].map((q,qi)=>'- '+q[0]+'\n  → '+(a[gi+'_'+qi]||'')).join('\n')).join('\n\n')}
+function copy(t,b){if(!navigator.clipboard)return;navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='Copié ✔';setTimeout(()=>b.textContent=o,1500)},()=>{})}
+document.getElementById('zpacp').addEventListener('click',e=>{if(cur!=='')copy(paText(cur),e.target)});
+document.getElementById('zpacmp').addEventListener('click',()=>{const o=document.getElementById('zpacmpo');o.textContent='';
+ const vis=D.map((d,i)=>i).filter(i=>nAns(i));if(!vis.length){o.appendChild(mk('div','znote','Aucune réponse enregistrée pour l\'instant.'));return}
+ PA.forEach((g,gi)=>g[1].forEach((q,qi)=>{const id=gi+'_'+qi;const r=vis.filter(i=>(Q.pa[i]||{})[id]);if(!r.length)return;o.appendChild(mk('h3',null,q[0]));const ul=mk('ul','ql');
+  r.forEach(i=>{const li=mk('li');li.appendChild(mk('b',null,D[i].nom+' : '));li.appendChild(document.createTextNode(Q.pa[i][id]));ul.appendChild(li)});o.appendChild(ul)}))});
+/* ---------- élève ---------- */
+let vcur='';
+function chips(opts,isOn,tog){const c=mk('div','chips');opts.forEach(o=>{const b=mk('button',isOn(o[0])?'on':'',o[1]);b.type='button';b.addEventListener('click',()=>{tog(o[0]);drawEL()});c.appendChild(b)});return c}
+function drawEL(){const box=document.getElementById('zelq');box.textContent='';
+ box.appendChild(mk('h3','step','① Ce qui t\'attire'));box.appendChild(mk('div','znote','Choisis une ou plusieurs envies. Les écoles qui n\'en proposent aucune sortent de l\'entonnoir.'));
+ box.appendChild(chips(INT,k=>Q.int.includes(k),k=>{Q.int=Q.int.includes(k)?Q.int.filter(x=>x!==k):Q.int.concat(k);sv()}));
+ box.appendChild(mk('h3','step','② Ton trajet du matin en bus ou en train'));
+ box.appendChild(chips(TR,k=>(Q.tr||'0')===k,k=>{Q.tr=k;sv()}));
+ box.appendChild(mk('h3','step','③ Après chaque visite'));
+ const zs=mk('div','zsel');zs.appendChild(mk('b',null,'École visitée :'));zs.appendChild(sel('zels','— choisir une école —',v=>{vcur=v;drawEL()},vcur));box.appendChild(zs);
+ if(vcur!==''){const v=Q.v[vcur]=Q.v[vcur]||{};const ul=mk('ul','ql');
+  let li=mk('li');li.appendChild(mk('div',null,'Ta note sur 10'));li.appendChild(chips([1,2,3,4,5,6,7,8,9,10].map(n=>[String(n),String(n)]),k=>String(v.n)===k,k=>{v.n=+k;sv()}));ul.appendChild(li);
+  li=mk('li');li.appendChild(mk('div',null,'Tu t\'imagines y aller tous les matins ?'));li.appendChild(chips([['oui','Oui 😀'],['bof','Bof 😐'],['non','Non 🙁']],k=>v.im===k,k=>{v.im=k;sv()}));ul.appendChild(li);
+  [['plu','Qu\'est-ce qui t\'a plu ?'],['moins','Qu\'est-ce qui t\'a moins plu ?'],['eleve','Qu\'a répondu un élève quand tu lui as demandé ce qu\'il aime dans son école ?']].forEach(f=>{li=mk('li');li.appendChild(mk('div',null,f[1]));li.appendChild(ta('Ta réponse…',v[f[0]],x=>{v[f[0]]=x;sv()}));ul.appendChild(li)});
+  box.appendChild(ul)}
+ box.appendChild(mk('h3','step','④ Ton entonnoir'));funnel(box);
+ ELF.forEach((g,gi)=>{box.appendChild(mk('h3',null,g[0]));const ul=mk('ul','ql');g[1].forEach((q,qi)=>{const id=gi+'_'+qi,li=mk('li');li.appendChild(mk('div',null,q[0]));if(q[1])li.appendChild(mk('span','why',q[1]));li.appendChild(ta('Ta réponse…',Q.el[id],x=>{Q.el[id]=x;sv()}));ul.appendChild(li)});box.appendChild(ul)});
+ const b=mk('button','zbtn','Copier mes réponses');b.addEventListener('click',()=>copy(elText(),b));box.appendChild(b)}
+function compute(){let L=D.map((d,i)=>({d,i}));const steps=[['Toutes les écoles',L.length]];
+ L=L.filter(x=>stat(x.d.nom)!=='elimine');steps.push(['Pas éliminées par les parents',L.length]);
+ const mx=+((TR.find(t=>t[0]===(Q.tr||'0'))||[])[2]||0);if(mx){L=L.filter(x=>{const m=mins(x.d);return m==null||m<=mx});steps.push(['Trajet de '+mx+' min max',L.length])}
+ if(Q.int.length){L.forEach(x=>x.m=INT.filter(t=>Q.int.includes(t[0])&&t[2](x.d)).map(t=>t[1]));L=L.filter(x=>x.m.length);steps.push(['Avec ce qui t\'attire',L.length])}
+ L.forEach(x=>{const v=Q.v[x.i]||{};x.v=v;x.sc=(v.n||0)*10+(v.im==='oui'?15:v.im==='non'?-30:0)+(x.m?x.m.length*8:0)+(stat(x.d.nom)==='garder'?10:0)});
+ const vis=L.filter(x=>x.v.n);if(vis.length){L=L.filter(x=>!(x.v.im==='non'));steps.push(['Sans celles où tu ne t\'imagines pas',L.length])}
+ L.sort((a,b)=>b.sc-a.sc);const keep=new Set(L.map(x=>x.i));const out=Object.keys(Q.v).map(Number).filter(i=>!keep.has(i)&&(Q.v[i].n||0)>=7&&Q.v[i].im!=='non'&&stat(D[i].nom)!=='elimine');return {L,steps,out}}
+function funnel(box){const {L,steps,out}=compute(),f=mk('div','funnel'),tot=D.length;
+ steps.forEach(s=>{const r=mk('div','fstep'),b=mk('div','fbar',String(s[1]));b.style.width=Math.max(8,Math.round(s[1]/tot*55))+'%';r.append(b,mk('span',null,s[0]));f.appendChild(r)});box.appendChild(f);
+ if(!L.length){box.appendChild(mk('div','znote','Plus aucune école : élargis un peu tes choix.'));return}
+ box.appendChild(mk('div','znote',L.length>5?'Les 5 premières, classées selon ta note, ton envie d\'y aller et ce qui t\'attire :':'Les écoles qui restent :'));
+ const ul=mk('ul','top');L.slice(0,5).forEach((x,k)=>{const li=mk('li');li.appendChild(mk('b',null,(k+1)+'. '+x.d.nom));li.appendChild(document.createTextNode(' · '+x.d.ville));
+  const a=mk('a',null,'voir la fiche');a.addEventListener('click',()=>{const q=document.getElementById('q');q.value=x.d.nom;q.dispatchEvent(new Event('input'));document.getElementById('g').scrollIntoView({behavior:'smooth'})});li.appendChild(a);
+  const rs=[];if(x.v.n)rs.push('ta note '+x.v.n+'/10');if(x.v.im==='oui')rs.push('tu t\'y vois');if(x.m&&x.m.length)rs.push(x.m.join(', '));const m=mins(x.d);if(m!=null)rs.push(m+' min de trajet');if(stat(x.d.nom)==='garder')rs.push('gardée par les parents');
+  li.appendChild(mk('span','rs',rs.join(' · ')));ul.appendChild(li)});box.appendChild(ul);
+ if(out.length)box.appendChild(mk('div','znote','⚠ Sorties de l\'entonnoir alors que tu les as aimées : '+out.map(i=>{const m=mins(D[i]);return D[i].nom+' ('+Q.v[i].n+'/10'+(m!=null?', '+m+' min de trajet':'')+')'}).join(', ')+'. Élargis le trajet ou tes envies pour les garder.'))}
+function elText(){const t=['CE QUI M\'ATTIRE : '+(INT.filter(x=>Q.int.includes(x[0])).map(x=>x[1]).join(', ')||'—'),'TRAJET : '+((TR.find(t=>t[0]===(Q.tr||'0'))||[])[1])];
+ Object.keys(Q.v).forEach(i=>{const v=Q.v[i];if(!v.n&&!v.plu&&!v.moins)return;t.push('\n'+D[i].nom+' : '+(v.n?v.n+'/10':'')+(v.im?' · '+v.im:'')+(v.plu?'\n  + '+v.plu:'')+(v.moins?'\n  - '+v.moins:'')+(v.eleve?'\n  élève : '+v.eleve:''))});
+ ELF.forEach((g,gi)=>g[1].forEach((q,qi)=>t.push('\n'+q[0]+'\n  → '+(Q.el[gi+'_'+qi]||''))));
+ t.push('\nMON ENTONNOIR : '+compute().L.slice(0,5).map(x=>x.d.nom).join(', '));return t.join('\n')}
+function init(){drawPA();drawEL();document.getElementById('zel').addEventListener('toggle',drawEL)}
+if(document.readyState==='complete')init();else window.addEventListener('load',init);
+})();
+</script>
+
 <div class="grid" id="g"></div>
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
