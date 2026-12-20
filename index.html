@@ -793,6 +793,13 @@ const ELF=[["Pour mieux te connaître",[
 const QK='ecoles_questions_v2';let Q={};try{Q=JSON.parse(localStorage.getItem(QK)||'{}')}catch(e){}
 Q.pa=Q.pa||{};Q.el=Q.el||{};Q.v=Q.v||{};Q.int=Q.int||[];
 function sv(){try{localStorage.setItem(QK,JSON.stringify(Q))}catch(e){}}
+const TT={};function put(k,v){if(!window.ZQput)return;clearTimeout(TT[k]);TT[k]=setTimeout(()=>window.ZQput(k,typeof v==='string'?v:JSON.stringify(v)),800)}
+function loc(){const o={};Object.keys(Q.pa).forEach(i=>Object.keys(Q.pa[i]).forEach(id=>{if(Q.pa[i][id])o['pa|'+i+'|'+id]=Q.pa[i][id]}));Object.keys(Q.v).forEach(i=>o['v|'+i]=JSON.stringify(Q.v[i]));Object.keys(Q.el).forEach(id=>{if(Q.el[id])o['el|'+id]=Q.el[id]});if(Q.int.length)o.int=JSON.stringify(Q.int);if(Q.tr)o.tr=Q.tr;return o}
+window.zonesApply=function(rows,first){const before=JSON.stringify(Q),seen={};
+ (rows||[]).forEach(r=>{const k=String(r.k),v=String(r.v);seen[k]=1;try{const a=k.split('|');
+  if(a[0]==='pa')(Q.pa[a[1]]=Q.pa[a[1]]||{})[a[2]]=v;else if(a[0]==='v')Q.v[a[1]]=JSON.parse(v);else if(a[0]==='el')Q.el[a[1]]=v;else if(k==='int')Q.int=JSON.parse(v);else if(k==='tr')Q.tr=v}catch(e){}});
+ if(first){const o=loc();Object.keys(o).forEach(k=>{if(!seen[k])window.ZQput(k,o[k])})}
+ if(JSON.stringify(Q)!==before){sv();const a=document.activeElement;if(a&&a.tagName==='TEXTAREA'&&a.closest('.zones'))return;drawPA();drawEL()}};
 function mk(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function ta(ph,val,on){const t=mk('textarea');t.placeholder=ph;t.value=val||'';t.addEventListener('input',()=>on(t.value));return t}
 function sel(id,first,on,cur){const s=document.getElementById(id)||mk('select');s.id=id;s.textContent='';const o=mk('option',null,first);o.value='';s.appendChild(o);
@@ -806,7 +813,7 @@ function drawPA(){sel('zpas','— choisir une école —',v=>{cur=v;drawPA()},cu
  const vis=D.map((d,i)=>i).filter(i=>nAns(i));pr.textContent=(cur===''?'Choisissez une école pour noter ses réponses.':nAns(cur)+' / '+NPA+' réponses pour cette école.')+(vis.length?' Écoles déjà renseignées : '+vis.map(i=>D[i].nom+' ('+nAns(i)+')').join(', ')+'.':'');
  PA.forEach((g,gi)=>{box.appendChild(mk('h3',null,g[0]));const ul=mk('ul','ql');
   g[1].forEach((q,qi)=>{const id=gi+'_'+qi,li=mk('li');li.appendChild(mk('div',null,q[0]));if(q[1])li.appendChild(mk('span','why',q[1]));
-   if(cur!==''){li.appendChild(ta('Réponse de l\'école…',(Q.pa[cur]||{})[id],v=>{(Q.pa[cur]=Q.pa[cur]||{})[id]=v;sv();pr.firstChild&&(pr.textContent=nAns(cur)+' / '+NPA+' réponses pour cette école.')}))}
+   if(cur!==''){li.appendChild(ta('Réponse de l\'école…',(Q.pa[cur]||{})[id],v=>{(Q.pa[cur]=Q.pa[cur]||{})[id]=v;sv();put('pa|'+cur+'|'+id,v);pr.firstChild&&(pr.textContent=nAns(cur)+' / '+NPA+' réponses pour cette école.')}))}
    ul.appendChild(li)});box.appendChild(ul)})}
 function paText(i){const a=Q.pa[i]||{};return D[i].nom+'\n'+PA.map((g,gi)=>g[0].toUpperCase()+'\n'+g[1].map((q,qi)=>'- '+q[0]+'\n  → '+(a[gi+'_'+qi]||'')).join('\n')).join('\n\n')}
 function copy(t,b){if(!navigator.clipboard)return;navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='Copié ✔';setTimeout(()=>b.textContent=o,1500)},()=>{})}
@@ -820,18 +827,18 @@ let vcur='';
 function chips(opts,isOn,tog){const c=mk('div','chips');opts.forEach(o=>{const b=mk('button',isOn(o[0])?'on':'',o[1]);b.type='button';b.addEventListener('click',()=>{tog(o[0]);drawEL()});c.appendChild(b)});return c}
 function drawEL(){const box=document.getElementById('zelq');box.textContent='';
  box.appendChild(mk('h3','step','① Ce qui t\'attire'));box.appendChild(mk('div','znote','Choisis une ou plusieurs envies. Les écoles qui n\'en proposent aucune sortent de l\'entonnoir.'));
- box.appendChild(chips(INT,k=>Q.int.includes(k),k=>{Q.int=Q.int.includes(k)?Q.int.filter(x=>x!==k):Q.int.concat(k);sv()}));
+ box.appendChild(chips(INT,k=>Q.int.includes(k),k=>{Q.int=Q.int.includes(k)?Q.int.filter(x=>x!==k):Q.int.concat(k);sv();put('int',Q.int)}));
  box.appendChild(mk('h3','step','② Ton trajet du matin en bus ou en train'));
- box.appendChild(chips(TR,k=>(Q.tr||'0')===k,k=>{Q.tr=k;sv()}));
+ box.appendChild(chips(TR,k=>(Q.tr||'0')===k,k=>{Q.tr=k;sv();put('tr',k)}));
  box.appendChild(mk('h3','step','③ Après chaque visite'));
  const zs=mk('div','zsel');zs.appendChild(mk('b',null,'École visitée :'));zs.appendChild(sel('zels','— choisir une école —',v=>{vcur=v;drawEL()},vcur));box.appendChild(zs);
  if(vcur!==''){const v=Q.v[vcur]=Q.v[vcur]||{};const ul=mk('ul','ql');
-  let li=mk('li');li.appendChild(mk('div',null,'Ta note sur 10'));li.appendChild(chips([1,2,3,4,5,6,7,8,9,10].map(n=>[String(n),String(n)]),k=>String(v.n)===k,k=>{v.n=+k;sv()}));ul.appendChild(li);
-  li=mk('li');li.appendChild(mk('div',null,'Tu t\'imagines y aller tous les matins ?'));li.appendChild(chips([['oui','Oui 😀'],['bof','Bof 😐'],['non','Non 🙁']],k=>v.im===k,k=>{v.im=k;sv()}));ul.appendChild(li);
-  [['plu','Qu\'est-ce qui t\'a plu ?'],['moins','Qu\'est-ce qui t\'a moins plu ?'],['eleve','Qu\'a répondu un élève quand tu lui as demandé ce qu\'il aime dans son école ?']].forEach(f=>{li=mk('li');li.appendChild(mk('div',null,f[1]));li.appendChild(ta('Ta réponse…',v[f[0]],x=>{v[f[0]]=x;sv()}));ul.appendChild(li)});
+  let li=mk('li');li.appendChild(mk('div',null,'Ta note sur 10'));li.appendChild(chips([1,2,3,4,5,6,7,8,9,10].map(n=>[String(n),String(n)]),k=>String(v.n)===k,k=>{v.n=+k;sv();put('v|'+vcur,v)}));ul.appendChild(li);
+  li=mk('li');li.appendChild(mk('div',null,'Tu t\'imagines y aller tous les matins ?'));li.appendChild(chips([['oui','Oui 😀'],['bof','Bof 😐'],['non','Non 🙁']],k=>v.im===k,k=>{v.im=k;sv();put('v|'+vcur,v)}));ul.appendChild(li);
+  [['plu','Qu\'est-ce qui t\'a plu ?'],['moins','Qu\'est-ce qui t\'a moins plu ?'],['eleve','Qu\'a répondu un élève quand tu lui as demandé ce qu\'il aime dans son école ?']].forEach(f=>{li=mk('li');li.appendChild(mk('div',null,f[1]));li.appendChild(ta('Ta réponse…',v[f[0]],x=>{v[f[0]]=x;sv();put('v|'+vcur,v)}));ul.appendChild(li)});
   box.appendChild(ul)}
  box.appendChild(mk('h3','step','④ Ton entonnoir'));funnel(box);
- ELF.forEach((g,gi)=>{box.appendChild(mk('h3',null,g[0]));const ul=mk('ul','ql');g[1].forEach((q,qi)=>{const id=gi+'_'+qi,li=mk('li');li.appendChild(mk('div',null,q[0]));if(q[1])li.appendChild(mk('span','why',q[1]));li.appendChild(ta('Ta réponse…',Q.el[id],x=>{Q.el[id]=x;sv()}));ul.appendChild(li)});box.appendChild(ul)});
+ ELF.forEach((g,gi)=>{box.appendChild(mk('h3',null,g[0]));const ul=mk('ul','ql');g[1].forEach((q,qi)=>{const id=gi+'_'+qi,li=mk('li');li.appendChild(mk('div',null,q[0]));if(q[1])li.appendChild(mk('span','why',q[1]));li.appendChild(ta('Ta réponse…',Q.el[id],x=>{Q.el[id]=x;sv();put('el|'+id,x)}));ul.appendChild(li)});box.appendChild(ul)});
  const b=mk('button','zbtn','Copier mes réponses');b.addEventListener('click',()=>copy(elText(),b));box.appendChild(b)}
 function compute(){let L=D.map((d,i)=>({d,i}));const steps=[['Toutes les écoles',L.length]];
  L=L.filter(x=>stat(x.d.nom)!=='elimine');steps.push(['Pas éliminées par les parents',L.length]);
@@ -938,12 +945,14 @@ async function shareSheets(){
  const pull=async()=>{try{const r=await fetch(API+'?code='+encodeURIComponent(FAM));const j=await r.json();
   if(j.error){LS.set('ecoles_code','');SH=null;famForm('Code famille incorrect.');render();return false}
   const nx={st:{},nt:{}};(j.statuts||[]).forEach(x=>{nx.st[x.i]={s:x.s,by:x.by}});(j.notes||[]).forEach(x=>{(nx.nt[x.i]=nx.nt[x.i]||{})[x.by]={t:x.t,by:x.by}});
-  const first=!SH;SH=nx;if(first)banner();rr();return true}catch(e){if(!SH)flash('Impossible de joindre la feuille Google pour le moment.');return false}};
+  const first=!SH;SH=nx;if(first)banner();rr();
+  if(j.kv&&window.zonesApply){const f1=!window.ZQput;window.ZQput=(k,v)=>post({type:'kv',k,v});window.zonesApply(j.kv,f1)}
+  return true}catch(e){if(!SH)flash('Impossible de joindre la feuille Google pour le moment.');return false}};
  ME=NOM;BK={status:(i,s)=>post({type:'statut',i,s}),note:(i,t)=>post({type:'note',i,t})};
  if(await pull()){if(!window.__poll){window.__poll=setInterval(()=>{if(!document.hidden)pull()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}}
 }
 
-function banner(){const b=document.getElementById('shbar');b.hidden=false;b.textContent='';const s=document.createElement('b');s.textContent='Mode partagé : ';b.appendChild(s);b.appendChild(document.createTextNode('vos choix et vos notes sont enregistrés en ligne et visibles par toute la famille (mise à jour toutes les 30 secondes). Chacun écrit ses propres notes ; le statut est commun.'));
+function banner(){const b=document.getElementById('shbar');b.hidden=false;b.textContent='';const s=document.createElement('b');s.textContent='Mode partagé : ';b.appendChild(s);b.appendChild(document.createTextNode('vos choix et vos notes sont enregistrés en ligne et visibles par toute la famille (mise à jour toutes les 30 secondes). Chacun écrit ses propres notes ; le statut est commun. Les réponses des zones parents et élève sont aussi partagées.'));
  document.getElementById('rst').style.display='none';
  const loc=Object.keys(st).filter(n=>n in IDX&&((st[n].s&&st[n].s!=='avoir')||st[n].n));
  if(loc.length){const x=document.createElement('button');x.textContent='Importer mes '+loc.length+' choix/notes enregistrés sur cet appareil';x.className='imp';x.addEventListener('click',()=>{loc.forEach(n=>{const i=IDX[n];if(st[n].s&&st[n].s!=='avoir'&&!SH.st[i])BK.status(i,st[n].s);const mine=(SH.nt[i]||{})[ME];if(st[n].n&&!(mine&&mine.t))BK.note(i,st[n].n)});x.remove()});b.appendChild(document.createElement('br'));b.appendChild(x)}}

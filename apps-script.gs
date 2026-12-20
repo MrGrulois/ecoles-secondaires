@@ -20,6 +20,7 @@ function installer() {
   const ss = classeur_();
   feuille_('statuts', ['i', 's', 'by', 'at']);
   feuille_('notes', ['i', 'by', 't', 'at']);
+  feuille_('questions', ['k', 'v', 'by', 'at']);
   Logger.log('Feuille prête : ' + ss.getUrl());
 }
 function feuille_(nom, entetes) {
@@ -41,7 +42,8 @@ function doGet(e) {
   if (!e.parameter || e.parameter.code !== CODE) return json_({ error: 'code' });
   return json_({
     statuts: lignes_(feuille_('statuts', ['i', 's', 'by', 'at'])),
-    notes: lignes_(feuille_('notes', ['i', 'by', 't', 'at']))
+    notes: lignes_(feuille_('notes', ['i', 'by', 't', 'at'])),
+    kv: lignes_(feuille_('questions', ['k', 'v', 'by', 'at']))
   });
 }
 
@@ -50,6 +52,7 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents); } catch (x) { return json_({ error: 'format' }); }
   if (d.code !== CODE) return json_({ error: 'code' });
   const i = Number(d.i), by = String(d.by || '').slice(0, 40);
+  if (d.type === 'kv') return kv_(d, by);
   if (!(i >= 0 && i < 200) || !by) return json_({ error: 'format' });
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -70,6 +73,23 @@ function doPost(e) {
       if (r > 0) f.getRange(r + 1, 1, 1, 4).setValues([[i, by, t, now]]);
       else f.appendRow([i, by, t, now]);
     } else return json_({ error: 'format' });
+    return json_({ ok: true });
+  } finally { lock.releaseLock(); }
+}
+
+// Réponses des zones parents et élève : une ligne par clé (ex. pa|3|0_1, v|3, int, tr).
+function kv_(d, by) {
+  const k = String(d.k || ''), v = String(d.v == null ? '' : d.v).slice(0, 5000);
+  if (!by || !/^(pa\|\d{1,3}\|\d{1,2}_\d{1,2}|v\|\d{1,3}|el\|\d{1,2}_\d{1,2}|int|tr)$/.test(k)) return json_({ error: 'format' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const f = feuille_('questions', ['k', 'v', 'by', 'at']);
+    const val = f.getDataRange().getValues();
+    const r = val.findIndex((x, j) => j > 0 && String(x[0]) === k);
+    const row = [k, "'" + v, by, new Date()]; // l'apostrophe garde le texte tel quel (pas de date ni de formule)
+    if (r > 0) f.getRange(r + 1, 1, 1, 4).setValues([row]);
+    else f.appendRow(row);
     return json_({ ok: true });
   } finally { lock.releaseLock(); }
 }
